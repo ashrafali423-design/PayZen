@@ -1,0 +1,428 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================
+    // Global Hardened Primitives
+    // =========================================================
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidReferenceId(id) {
+      return id is string && id.size() >= 13 && id.size() <= 20 && id.matches('^PZ-(QTE|APP)-[A-Z0-9]{6}$');
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidStringArray(listVal, minLen, maxLen) {
+      return listVal is list
+        && listVal.size() >= minLen
+        && listVal.size() <= maxLen
+        && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= 240));
+    }
+
+    // Admin RBAC: strictly requires verified email + either bootstrapped owner email or /admins/{uid}
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'ashrafali423@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // =========================================================
+    // Validation Blueprints (Anti-Update-Gap Helpers)
+    // =========================================================
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+          'heroEyebrow', 'heroTitleLine1', 'heroTitleLine2', 'heroSubtitle',
+          'announcementBanner', 'phoneDisplay', 'whatsappDisplay', 'supportEmail',
+          'addressLine1', 'addressLine2', 'creditMarkupPercent', 'minMonthlyVolume',
+          'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'heroEyebrow', 'heroTitleLine1', 'heroTitleLine2', 'heroSubtitle',
+          'announcementBanner', 'phoneDisplay', 'whatsappDisplay', 'supportEmail',
+          'addressLine1', 'addressLine2', 'creditMarkupPercent', 'minMonthlyVolume',
+          'updatedAt', 'updatedBy'
+        ])
+        && isValidString(data.heroEyebrow, 1, 140)
+        && isValidString(data.heroTitleLine1, 1, 80)
+        && isValidString(data.heroTitleLine2, 1, 80)
+        && isValidString(data.heroSubtitle, 1, 400)
+        && isValidString(data.announcementBanner, 0, 200)
+        && isValidString(data.phoneDisplay, 7, 40)
+        && isValidString(data.whatsappDisplay, 7, 40)
+        && isValidString(data.supportEmail, 5, 160)
+        && isValidString(data.addressLine1, 2, 120)
+        && isValidString(data.addressLine2, 2, 120)
+        && data.creditMarkupPercent is number
+        && data.creditMarkupPercent >= 0.05
+        && data.creditMarkupPercent <= 5.0
+        && data.minMonthlyVolume is number
+        && data.minMonthlyVolume >= 500
+        && data.minMonthlyVolume <= 100000
+        && data.updatedAt == request.time
+        && isValidString(data.updatedBy, 1, 128)
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidTerminal(data, terminalId) {
+      return data.keys().hasAll([
+          'id', 'name', 'category', 'kicker', 'description',
+          'image', 'imageAlt', 'specs', 'connectivity', 'idealFor',
+          'sortOrder', 'active', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'category', 'kicker', 'description',
+          'image', 'imageAlt', 'specs', 'connectivity', 'idealFor',
+          'sortOrder', 'active', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == terminalId
+        && isValidString(data.name, 2, 100)
+        && data.category in ['countertop', 'handheld', 'kitchen', 'kiosk']
+        && isValidString(data.kicker, 2, 100)
+        && isValidString(data.description, 10, 500)
+        && isValidString(data.image, 1, 300)
+        && isValidString(data.imageAlt, 2, 240)
+        && isValidStringArray(data.specs, 1, 12)
+        && isValidString(data.connectivity, 2, 140)
+        && isValidString(data.idealFor, 2, 200)
+        && data.sortOrder is number
+        && data.sortOrder >= 0
+        && data.sortOrder <= 999
+        && data.active is bool
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPricingPlan(data, planId) {
+      return data.keys().hasAll([
+          'id', 'title', 'subtitle', 'badge', 'featured',
+          'rateHeadline', 'rateSubcopy', 'highlightLine', 'features',
+          'bestFor', 'ctaLabel', 'quoteInterestValue', 'sortOrder', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'subtitle', 'badge', 'featured',
+          'rateHeadline', 'rateSubcopy', 'highlightLine', 'features',
+          'bestFor', 'ctaLabel', 'quoteInterestValue', 'sortOrder', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == planId
+        && isValidString(data.title, 2, 100)
+        && isValidString(data.subtitle, 2, 160)
+        && isValidString(data.badge, 0, 40)
+        && data.featured is bool
+        && isValidString(data.rateHeadline, 2, 60)
+        && isValidString(data.rateSubcopy, 2, 200)
+        && isValidString(data.highlightLine, 2, 160)
+        && isValidStringArray(data.features, 1, 10)
+        && isValidString(data.bestFor, 2, 220)
+        && isValidString(data.ctaLabel, 2, 80)
+        && isValidString(data.quoteInterestValue, 2, 120)
+        && data.sortOrder is number
+        && data.sortOrder >= 0
+        && data.sortOrder <= 999
+        && data.updatedAt == request.time;
+    }
+
+    function isValidTestimonial(data, testimonialId) {
+      return data.keys().hasAll([
+          'id', 'metric', 'quote', 'author', 'role', 'sortOrder', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'metric', 'quote', 'author', 'role', 'sortOrder', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == testimonialId
+        && isValidString(data.metric, 2, 80)
+        && isValidString(data.quote, 10, 600)
+        && isValidString(data.author, 2, 100)
+        && isValidString(data.role, 2, 160)
+        && data.sortOrder is number
+        && data.sortOrder >= 0
+        && data.sortOrder <= 999
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSubmission(data, referenceId) {
+      return data.keys().hasAll([
+          'referenceId', 'kind', 'region', 'contactName', 'businessName',
+          'dbaName', 'businessStructure', 'businessType', 'email', 'phone',
+          'stateOrProvince', 'monthlyVolume', 'interest', 'hstGstNumber',
+          'notes', 'pdfFilename', 'attachmentCount', 'attachmentNames',
+          'status', 'adminNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'referenceId', 'kind', 'region', 'contactName', 'businessName',
+          'dbaName', 'businessStructure', 'businessType', 'email', 'phone',
+          'stateOrProvince', 'monthlyVolume', 'interest', 'hstGstNumber',
+          'notes', 'pdfFilename', 'attachmentCount', 'attachmentNames',
+          'status', 'adminNotes', 'createdAt', 'updatedAt'
+        ])
+        && isValidReferenceId(data.referenceId)
+        && data.referenceId == referenceId
+        && data.kind in ['quote', 'application']
+        && data.region in ['us', 'ca', '']
+        && isValidString(data.contactName, 2, 120)
+        && isValidString(data.businessName, 2, 160)
+        && isValidString(data.dbaName, 0, 160)
+        && isValidString(data.businessStructure, 0, 100)
+        && isValidString(data.businessType, 0, 100)
+        && isValidString(data.email, 5, 160)
+        && isValidString(data.phone, 7, 40)
+        && isValidString(data.stateOrProvince, 0, 80)
+        && isValidString(data.monthlyVolume, 2, 80)
+        && isValidString(data.interest, 2, 140)
+        && isValidString(data.hstGstNumber, 0, 60)
+        && isValidString(data.notes, 0, 1500)
+        && isValidString(data.pdfFilename, 5, 140)
+        && data.attachmentCount is number
+        && data.attachmentCount >= 0
+        && data.attachmentCount <= 10
+        && isValidStringArray(data.attachmentNames, 0, 10)
+        && data.status in ['new', 'reviewing', 'contacted', 'approved', 'archived']
+        && isValidString(data.adminNotes, 0, 1500)
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSubmissionStatus(data, referenceId) {
+      return data.keys().hasAll([
+          'referenceId', 'kind', 'region', 'interest', 'attachmentCount',
+          'status', 'statusMessage', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'referenceId', 'kind', 'region', 'interest', 'attachmentCount',
+          'status', 'statusMessage', 'createdAt', 'updatedAt'
+        ])
+        && isValidReferenceId(data.referenceId)
+        && data.referenceId == referenceId
+        && data.kind in ['quote', 'application']
+        && data.region in ['us', 'ca', '']
+        && isValidString(data.interest, 2, 140)
+        && data.attachmentCount is number
+        && data.attachmentCount >= 0
+        && data.attachmentCount <= 10
+        && data.status in ['new', 'reviewing', 'contacted', 'approved', 'archived']
+        && isValidString(data.statusMessage, 0, 300)
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAdminUser(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'role', 'createdAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && isValidString(data.email, 5, 160)
+        && data.role == 'admin'
+        && data.createdAt == request.time;
+    }
+
+    // =========================================================
+    // 1. Public Dynamic Site Configuration (Admin-Writable)
+    // =========================================================
+    match /site_settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'main';
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(settingId)
+        && settingId == 'main'
+        && isValidSiteSettings(incoming())
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(settingId)
+        && settingId == 'main'
+        && isValidSiteSettings(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'heroEyebrow', 'heroTitleLine1', 'heroTitleLine2', 'heroSubtitle',
+          'announcementBanner', 'phoneDisplay', 'whatsappDisplay', 'supportEmail',
+          'addressLine1', 'addressLine2', 'creditMarkupPercent', 'minMonthlyVolume',
+          'updatedAt', 'updatedBy'
+        ])
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    // =========================================================
+    // 2. Public Clover Hardware Catalog (Admin-Writable)
+    // =========================================================
+    match /terminals/{terminalId} {
+      allow get: if isValidId(terminalId);
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(terminalId)
+        && isValidTerminal(incoming(), terminalId)
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(terminalId)
+        && isValidTerminal(incoming(), terminalId)
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'kicker', 'description', 'image', 'imageAlt',
+          'specs', 'connectivity', 'idealFor', 'sortOrder', 'active', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser()
+        && isValidId(terminalId)
+        && isAdmin();
+    }
+
+    // =========================================================
+    // 3. Public Processing Pricing Plans (Admin-Writable)
+    // =========================================================
+    match /pricing_plans/{planId} {
+      allow get: if isValidId(planId);
+      allow list: if resource.data.sortOrder >= 0;
+      allow create: if isVerifiedUser()
+        && isValidId(planId)
+        && isValidPricingPlan(incoming(), planId)
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(planId)
+        && isValidPricingPlan(incoming(), planId)
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'subtitle', 'badge', 'featured', 'rateHeadline',
+          'rateSubcopy', 'highlightLine', 'features', 'bestFor',
+          'ctaLabel', 'quoteInterestValue', 'sortOrder', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser()
+        && isValidId(planId)
+        && isAdmin();
+    }
+
+    // =========================================================
+    // 4. Public Merchant Testimonials (Admin-Writable)
+    // =========================================================
+    match /testimonials/{testimonialId} {
+      allow get: if isValidId(testimonialId);
+      allow list: if resource.data.sortOrder >= 0;
+      allow create: if isVerifiedUser()
+        && isValidId(testimonialId)
+        && isValidTestimonial(incoming(), testimonialId)
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(testimonialId)
+        && isValidTestimonial(incoming(), testimonialId)
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'metric', 'quote', 'author', 'role', 'sortOrder', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser()
+        && isValidId(testimonialId)
+        && isAdmin();
+    }
+
+    // =========================================================
+    // 5. Private Quotes & Merchant Applications (PII Isolated)
+    // =========================================================
+    match /submissions/{referenceId} {
+      // Strictly admin-only reads to protect merchant PII
+      allow get: if isVerifiedUser() && isValidReferenceId(referenceId) && isAdmin();
+      allow list: if isVerifiedUser() && resource.data.referenceId is string && isAdmin();
+
+      // Public intake create: forced 'new' status, empty adminNotes, atomic companion status doc
+      allow create: if isValidReferenceId(referenceId)
+        && isValidSubmission(incoming(), referenceId)
+        && incoming().status == 'new'
+        && incoming().adminNotes == ''
+        && incoming().createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/submission_status/$(referenceId));
+
+      // Admin-only workflow updates (immutable identity & createdAt, terminal state override for admin)
+      allow update: if isVerifiedUser()
+        && isValidReferenceId(referenceId)
+        && isValidSubmission(incoming(), referenceId)
+        && incoming().referenceId == existing().referenceId
+        && incoming().kind == existing().kind
+        && incoming().createdAt == existing().createdAt
+        && (
+          (existing().status != 'archived' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt']))
+          || (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt']))
+        )
+        && isAdmin();
+
+      allow delete: if isVerifiedUser()
+        && isValidReferenceId(referenceId)
+        && isAdmin();
+    }
+
+    // =========================================================
+    // 6. Zero-PII Public Status Tracker (Single-Doc Get Only)
+    // =========================================================
+    match /submission_status/{referenceId} {
+      // Exact Reference ID single-document lookup only; NO public list!
+      allow get: if isValidReferenceId(referenceId);
+      allow list: if isVerifiedUser() && resource.data.referenceId is string && isAdmin();
+
+      // Must be created atomically alongside submissions/{referenceId}
+      allow create: if isValidReferenceId(referenceId)
+        && isValidSubmissionStatus(incoming(), referenceId)
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/submissions/$(referenceId));
+
+      // Admin-only status updates
+      allow update: if isVerifiedUser()
+        && isValidReferenceId(referenceId)
+        && isValidSubmissionStatus(incoming(), referenceId)
+        && incoming().referenceId == existing().referenceId
+        && incoming().kind == existing().kind
+        && incoming().createdAt == existing().createdAt
+        && (
+          (existing().status != 'archived' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'statusMessage', 'updatedAt']))
+          || (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'statusMessage', 'updatedAt']))
+        )
+        && isAdmin();
+
+      allow delete: if isVerifiedUser()
+        && isValidReferenceId(referenceId)
+        && isAdmin();
+    }
+
+    // =========================================================
+    // 7. Admin RBAC Directory
+    // =========================================================
+    match /admins/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && isAdmin();
+      allow list: if isVerifiedUser() && resource.data.role == 'admin' && isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidAdminUser(incoming(), userId)
+        && isAdmin();
+      allow update: if false;
+      allow delete: if isVerifiedUser()
+        && isValidId(userId)
+        && userId != request.auth.uid
+        && isAdmin();
+    }
+  }
+}

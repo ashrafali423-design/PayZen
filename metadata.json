@@ -1,0 +1,8 @@
+{
+  "name": "PAYZEN — US Merchant Services & Clover POS",
+  "description": "Authorized Clover POS partner offering transparent 0.5% credit markup over wholesale interchange, $0 monthly account fees, and pre-programmed terminals for US and Canadian merchants.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

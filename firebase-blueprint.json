@@ -1,0 +1,518 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Public dynamic website configuration including hero copy, contact details, address, and processing defaults.",
+      "type": "object",
+      "properties": {
+        "heroEyebrow": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "heroTitleLine1": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "heroTitleLine2": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "heroSubtitle": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "announcementBanner": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "phoneDisplay": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "whatsappDisplay": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "supportEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "addressLine1": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "addressLine2": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "creditMarkupPercent": {
+          "type": "number"
+        },
+        "minMonthlyVolume": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "heroEyebrow",
+        "heroTitleLine1",
+        "heroTitleLine2",
+        "heroSubtitle",
+        "announcementBanner",
+        "phoneDisplay",
+        "whatsappDisplay",
+        "supportEmail",
+        "addressLine1",
+        "addressLine2",
+        "creditMarkupPercent",
+        "minMonthlyVolume",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "Terminal": {
+      "title": "Terminal",
+      "description": "Clover POS hardware terminal displayed in the public catalog and selectable in quote/application forms.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 80
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "enum": ["countertop", "handheld", "kitchen", "kiosk"]
+        },
+        "kicker": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "imageAlt": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "specs": {
+          "type": "array"
+        },
+        "connectivity": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "idealFor": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "kicker",
+        "description",
+        "image",
+        "imageAlt",
+        "specs",
+        "connectivity",
+        "idealFor",
+        "sortOrder",
+        "active",
+        "updatedAt"
+      ]
+    },
+    "PricingPlan": {
+      "title": "PricingPlan",
+      "description": "Merchant processing rate plan card shown in the pricing section.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 80
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "badge": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "rateHeadline": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "rateSubcopy": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "highlightLine": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "features": {
+          "type": "array"
+        },
+        "bestFor": {
+          "type": "string",
+          "maxLength": 220
+        },
+        "ctaLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "quoteInterestValue": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "subtitle",
+        "badge",
+        "featured",
+        "rateHeadline",
+        "rateSubcopy",
+        "highlightLine",
+        "features",
+        "bestFor",
+        "ctaLabel",
+        "quoteInterestValue",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Verified merchant testimonial displayed on the storefront.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 80
+        },
+        "metric": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "quote": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "author": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "metric",
+        "quote",
+        "author",
+        "role",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Private quote request or US/Canada merchant application record containing merchant PII. Readable and modifiable only by verified admins.",
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "pattern": "^PZ-(QTE|APP)-[A-Z0-9]{6}$",
+          "maxLength": 20
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["quote", "application"]
+        },
+        "region": {
+          "type": "string",
+          "enum": ["us", "ca", ""]
+        },
+        "contactName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "businessName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "dbaName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "businessStructure": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "businessType": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "stateOrProvince": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "monthlyVolume": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "interest": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "hstGstNumber": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "pdfFilename": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "attachmentCount": {
+          "type": "number"
+        },
+        "attachmentNames": {
+          "type": "array"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "reviewing", "contacted", "approved", "archived"]
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "referenceId",
+        "kind",
+        "region",
+        "contactName",
+        "businessName",
+        "dbaName",
+        "businessStructure",
+        "businessType",
+        "email",
+        "phone",
+        "stateOrProvince",
+        "monthlyVolume",
+        "interest",
+        "hstGstNumber",
+        "notes",
+        "pdfFilename",
+        "attachmentCount",
+        "attachmentNames",
+        "status",
+        "adminNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SubmissionStatus": {
+      "title": "SubmissionStatus",
+      "description": "Zero-PII public lookup record allowing merchants with an exact Reference ID to check live progress without exposing private PII or enabling list scraping.",
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "pattern": "^PZ-(QTE|APP)-[A-Z0-9]{6}$",
+          "maxLength": 20
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["quote", "application"]
+        },
+        "region": {
+          "type": "string",
+          "enum": ["us", "ca", ""]
+        },
+        "interest": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "attachmentCount": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "reviewing", "contacted", "approved", "archived"]
+        },
+        "statusMessage": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "referenceId",
+        "kind",
+        "region",
+        "interest",
+        "attachmentCount",
+        "status",
+        "statusMessage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized PAYZEN administrator directory for RBAC verification.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site_settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/SiteSettings"
+      },
+      "description": "Public dynamic website configuration (single document 'main'). Public read; admin-only write."
+    },
+    "/terminals/{terminalId}": {
+      "schema": {
+        "$ref": "#/entities/Terminal"
+      },
+      "description": "Public Clover POS hardware catalog. Public read; admin-only write."
+    },
+    "/pricing_plans/{planId}": {
+      "schema": {
+        "$ref": "#/entities/PricingPlan"
+      },
+      "description": "Public merchant processing pricing plans. Public read; admin-only write."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": {
+        "$ref": "#/entities/Testimonial"
+      },
+      "description": "Public merchant results and testimonials. Public read; admin-only write."
+    },
+    "/submissions/{referenceId}": {
+      "schema": {
+        "$ref": "#/entities/Submission"
+      },
+      "description": "Private merchant quotes and US/Canada applications containing PII. Public validated create (paired atomically with submission_status); admin-only get/list/update/delete."
+    },
+    "/submission_status/{referenceId}": {
+      "schema": {
+        "$ref": "#/entities/SubmissionStatus"
+      },
+      "description": "Zero-PII status tracker keyed by exact Reference ID. Single-document public get only (no public list); paired atomic create; admin-only list/update/delete."
+    },
+    "/admins/{userId}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Admin RBAC registry. Strictly admin-only read/write."
+    }
+  }
+}
